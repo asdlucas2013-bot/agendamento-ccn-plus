@@ -51,6 +51,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div id="adminMsg" class="msg hidden"></div>
 </div>
 <div class="card hidden" id="dashboard">
+<div id="dashboardMsg" class="msg hidden"></div>
 <div class="counter" id="counter"></div><button class="secondary" onclick="carregarAdmin()">Atualizar lista</button>
 <div style="overflow:auto;margin-top:15px"><table><thead><tr><th>Nome</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody id="adminBody"></tbody></table></div>
 <button style="margin-top:16px" onclick="logoutAdmin()">Sair</button>
@@ -92,15 +93,43 @@ async function agendar(){
  msg("customerMsg","Agendamento confirmado: "+br(d)+" às "+selecionado.replace(":","h")+".",true);document.getElementById("nome").value="";await carregarHorarios()
 }
 async function loginAdmin(){
- const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
- const r=await sb.auth.signInWithPassword({email,password});if(r.error)return msg("adminMsg","E-mail ou senha inválidos.");
- document.getElementById("loginCard").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");carregarAdmin()
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+ if(!email || !password) return msg("adminMsg","Informe o e-mail e a senha.");
+ if(!window.supabase || !sb) return msg("adminMsg","A biblioteca do Supabase não carregou. Atualize a página e tente novamente.");
+ const botao=document.querySelector('#loginCard button');
+ botao.disabled=true;
+ botao.textContent="Verificando...";
+ try {
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error){
+   console.error("Erro detalhado no login Supabase:",error);
+   return msg("adminMsg","Falha no login: "+error.message);
+  }
+  if(!data || !data.session) return msg("adminMsg","O Supabase não retornou uma sessão válida.");
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await carregarAdmin();
+ } catch(error) {
+  console.error("Erro inesperado no login:",error);
+  msg("adminMsg","Erro de conexão: "+(error.message || String(error)));
+ } finally {
+  botao.disabled=false;
+  botao.textContent="Entrar";
+ }
 }
 async function carregarAdmin(){
+ const aviso=document.getElementById("dashboardMsg");
+ aviso.className="msg hidden";
  const r=await sb.from("agendamentos").select("nome,data,horario,status").order("data").order("horario");
- if(r.error)return msg("adminMsg","O administrador ainda não tem permissão para consultar os agendamentos.");
- document.getElementById("counter").textContent=r.data.length+" de 19 agendamentos";
- document.getElementById("adminBody").innerHTML=r.data.map(x=>"<tr><td>"+esc(x.nome)+"</td><td>"+br(x.data)+"</td><td>"+x.horario.replace(":","h")+"</td><td><span class='badge'>"+esc(x.status||"Agendado")+"</span></td></tr>").join("")
+ if(r.error){
+  console.error("Erro ao consultar agendamentos:",r.error);
+  aviso.textContent="Login realizado, mas não foi possível consultar os agendamentos: "+r.error.message;
+  aviso.className="msg err";
+  return;
+ }
+ document.getElementById("counter").textContent=r.data.length+" agendamentos";
+ document.getElementById("adminBody").innerHTML=r.data.map(x=>"<tr><td>"+esc(x.nome)+"</td><td>"+br(x.data)+"</td><td>"+x.horario.replace(":","h")+"</td><td><span class='badge'>"+esc(x.status||"Agendado")+"</span></td></tr>").join("");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 async function logoutAdmin(){await sb.auth.signOut();document.getElementById("dashboard").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden")}
