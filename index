@@ -61,7 +61,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <script>
 const SUPABASE_URL='https://kapxbyvmgvcektdaofbf.supabase.co';
 const KEY="sb_publishable_n1l3VywvtvU7dOuXXDUAIA_TptK0CAi";
-createClient(SUPABASE_URL,KEY)
+const sb = window.supabase.createClient(SUPABASE_URL,KEY);
 const HORARIOS=["08:00","09:00","10:00","14:00","15:00","16:00","17:00"];
 let selecionado=null;
 
