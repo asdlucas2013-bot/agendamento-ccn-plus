@@ -118,10 +118,22 @@ async function loginAdmin(){
   botao.textContent="Entrar";
  }
 }
+ async function cancelarAgendamento(id){
+  if(!confirm("Confirma o cancelamento deste agendamento?"))return;
+  const {error}=await sb.from("agendamentos")
+    .update({status:"Cancelado"})
+    .eq("id",id);
+  if(error){
+    alert("Erro ao cancelar: "+error.message);
+    return;
+  }
+  alert("Agendamento cancelado com sucesso!");
+  await carregarAdmin();
+}
 async function carregarAdmin(){
  const aviso=document.getElementById("dashboardMsg");
  aviso.className="msg hidden";
- const r=await sb.from("agendamentos").select("nome,data,horario,status").order("data").order("horario");
+ const r=await sb.from("agendamentos").select("id,nome,data,horario,status").order("data").order("horario");
  if(r.error){
   console.error("Erro ao consultar agendamentos:",r.error);
   aviso.textContent="Login realizado, mas não foi possível consultar os agendamentos: "+r.error.message;
