@@ -89,7 +89,7 @@ async function agendar(){
  const btn=document.getElementById("agendarBtn");btn.disabled=true;btn.textContent="Agendando...";
  const r=await sb.from("agendamentos").insert({nome,data:d,horario:selecionado,status:"Agendado"});
  btn.disabled=false;btn.textContent="Confirmar agendamento";
- if(r.error){if(r.error.code==="23505")msg("customerMsg","Esse horário acabou de ser reservado. Escolha outro.");else msg("customerMsg","Não foi possível realizar o agendamento.");await carregarHorarios();return}
+ if(r.error){console.error("Erro ao agendar:",r.error);if(r.error.code==="23505")msg("customerMsg","Esse horário acabou de ser reservado. Escolha outro.");else msg("customerMsg","Erro: "+r.error.message+" | Código: "+r.error.code);await carregarHorarios();return}
  msg("customerMsg","Agendamento confirmado: "+br(d)+" às "+selecionado.replace(":","h")+".",true);document.getElementById("nome").value="";await carregarHorarios()
 }
 async function loginAdmin(){
