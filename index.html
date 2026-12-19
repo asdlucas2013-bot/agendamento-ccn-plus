@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 <div class="card hidden" id="dashboard">
 <div id="dashboardMsg" class="msg hidden"></div>
 <div class="counter" id="counter"></div><button class="secondary" onclick="carregarAdmin()">Atualizar lista</button>
-<div style="overflow:auto;margin-top:15px"><table><thead><tr><th>Nome</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody id="adminBody"></tbody></table></div>
+<div style="overflow:auto;margin-top:15px"><table><thead><tr><th>Nome</th><th>Data</th><th>Horário</th><th>Status</th><th>Ações</th></tr></thead><tbody id="adminBody"></tbody></table></div>
 <button style="margin-top:16px" onclick="logoutAdmin()">Sair</button>
 </div>
 </section>
@@ -141,7 +141,7 @@ async function carregarAdmin(){
   return;
  }
  document.getElementById("counter").textContent=r.data.length+" agendamentos";
- document.getElementById("adminBody").innerHTML=r.data.map(x=>"<tr><td>"+esc(x.nome)+"</td><td>"+br(x.data)+"</td><td>"+x.horario.replace(":","h")+"</td><td><span class='badge'>"+esc(x.status||"Agendado")+"</span></td></tr>").join("");
+ 
 }
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 async function logoutAdmin(){await sb.auth.signOut();document.getElementById("dashboard").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden")}
