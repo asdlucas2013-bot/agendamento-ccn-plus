@@ -61,7 +61,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 
 <script>
 const SUPABASE_URL='https://kapxbyvmgvcektdaofbf.supabase.co';
-const KEY="sb_publishable_F4GUv94A4hJHsb-u-wV30Q_TW9JtCrp";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthcHhieXZtZ3ZjZWt0ZGFvZmJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MTk3MzEsImV4cCI6MjEwNzE5NTczMX0.QEFdIzAGdanzFKwKae_VAw5jffqkSx31Nb-At0zVRE0";
 const sb = window.supabase.createClient(SUPABASE_URL,KEY);
 const HORARIOS=["08:00","09:00","10:00","14:00","15:00","16:00","17:00"];
 let selecionado=null;
